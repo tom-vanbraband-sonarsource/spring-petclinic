@@ -29,6 +29,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -64,11 +65,17 @@ class OwnerController {
 	}
 
 	@PostMapping("/owners/new")
-	public String processCreationForm(@Valid Owner owner, BindingResult result) {
+	public String processCreationForm(@ModelAttribute("owner") @Valid OwnerDTO ownerDto, BindingResult result) {
 		if (result.hasErrors()) {
 			return VIEWS_OWNER_CREATE_OR_UPDATE_FORM;
 		}
 		else {
+			Owner owner = new Owner();
+			owner.setFirstName(ownerDto.getFirstName());
+			owner.setLastName(ownerDto.getLastName());
+			owner.setAddress(ownerDto.getAddress());
+			owner.setCity(ownerDto.getCity());
+			owner.setTelephone(ownerDto.getTelephone());
 			this.owners.save(owner);
 			return "redirect:/owners/" + owner.getId();
 		}
